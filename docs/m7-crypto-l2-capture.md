@@ -145,12 +145,12 @@ budget exhaustion are audited failures:
 qdk-capture capture.json --mode probe --max-messages 3
 ```
 
-Unbounded collection additionally requires`--confirm-long-running`. It still refuses to connect if
-physical independence, free-space or archive/restore verification fails:
+Use `run` to collect continuously; press Ctrl+C to stop. Storage independence, free space and
+archive/restore checks run before connecting:
 
 ```bash
-qdk-capture capture.json --mode run --confirm-long-running
+qdk-capture capture.json --mode run
 ```
 
-Do not use`run`as a service readiness claim. Operational certification still requires retained
-continuous evidence, data-quality review and an independently reviewed capacity/retention plan.
+Existing scripts that pass `--confirm-long-running` continue to work; the option is no longer needed.
+For ongoing operation, use the capture reports to monitor data quality, disk capacity and retention.

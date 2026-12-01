@@ -1,4 +1,4 @@
-"""Safe-by-default CLI for the public Crypto L2 collector."""
+"""CLI for checking, sampling and collecting public Crypto L2 data."""
 
 from __future__ import annotations
 
@@ -127,14 +127,14 @@ def _streams(value: Any) -> tuple[StreamConfig, ...]:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="qdk-capture",
-        description="Fail-closed public Binance/OKX Crypto L2 capture",
+        description="Collect public Binance/OKX Crypto L2 market data",
     )
     parser.add_argument("config", type=Path, help="Explicit JSON config; no credentials accepted")
     parser.add_argument(
         "--mode",
         choices=("preflight", "probe", "run"),
         default="preflight",
-        help="Default only validates archive/capacity and opens no network connection",
+        help="preflight: check storage (default); probe: collect a sample; run: collect until Ctrl+C",
     )
     parser.add_argument(
         "--max-messages",
@@ -145,7 +145,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--confirm-long-running",
         action="store_true",
-        help="Required for run mode after archive preflight succeeds",
+        help=argparse.SUPPRESS,  # Accepted for existing scripts; run mode is sufficient.
     )
     return parser
 
@@ -162,8 +162,6 @@ def main_capture(argv: list[str] | None = None) -> int:
                 raise ValidationError("probe mode requires --max-messages>=2")
             report = asyncio.run(coordinator.run(maximum_websocket_messages=args.max_messages))
         else:
-            if not args.confirm_long_running:
-                raise ValidationError("run mode requires explicit --confirm-long-running")
             report = asyncio.run(coordinator.run(maximum_websocket_messages=None))
     except KeyboardInterrupt:
         print(json.dumps({"status": "CAPTURE_CANCELLED", "error": "KeyboardInterrupt"}))
