@@ -437,7 +437,7 @@ def test_cli_config_rejects_credentials_unknowns_and_defaults_to_safe_preflight(
         load_capture_config(missing)
 
 
-def test_cli_run_requires_confirmation_and_probe_bound(tmp_path: Path, capsys) -> None:
+def test_cli_run_checks_storage_and_probe_requires_message_bound(tmp_path: Path, capsys) -> None:
     hot, archive, restore = roots(tmp_path)
     path = tmp_path / "capture.json"
     path.write_text(
@@ -452,7 +452,9 @@ def test_cli_run_requires_confirmation_and_probe_bound(tmp_path: Path, capsys) -
         encoding="utf-8",
     )
     assert main_capture([str(path), "--mode", "run"]) == 2
-    assert "confirm-long-running" in capsys.readouterr().out
+    output = json.loads(capsys.readouterr().out)
+    assert output["status"] == "PAUSED_PREFLIGHT_FAILED"
+    assert output["long_running_capture_started"] is False
     assert main_capture([str(path), "--mode", "probe", "--max-messages", "1"]) == 2
     assert "max-messages" in capsys.readouterr().out
 
@@ -538,9 +540,11 @@ def test_cli_nested_guards_custom_streams_and_success_modes(
     assert json.loads(capsys.readouterr().out)["mode"] == "preflight"
     assert main_capture([str(custom_path), "--mode", "probe", "--max-messages", "2"]) == 0
     assert json.loads(capsys.readouterr().out)["mode"] == "run"
+    assert main_capture([str(custom_path), "--mode", "run"]) == 0
+    assert json.loads(capsys.readouterr().out)["mode"] == "run"
     assert main_capture([str(custom_path), "--mode", "run", "--confirm-long-running"]) == 0
     assert json.loads(capsys.readouterr().out)["mode"] == "run"
-    assert calls == ["preflight", 2, None]
+    assert calls == ["preflight", 2, None, None]
 
 
 def test_runner_fail_closed_internal_guards_and_raw_metadata(tmp_path: Path) -> None:
