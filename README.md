@@ -1,5 +1,18 @@
 # quant-data-kit
 
+## 第一次检查数据
+
+本仓负责数据源、清洗、版本和读取。在 Python 3.10 及以上环境中按下方 Install 安装后，在仓库根目录运行以下离线检查。
+
+~~~sh
+qdk-providers
+qdk-research-intake inspect-source --help
+~~~
+
+第一条列出供应商及其能力，不能据此判断网络或账户是否可用。第二条说明如何预览自己的文件。已有 bars.csv 时，可先运行 `qdk-research-intake inspect-source --source bars.csv --format csv --max-sample-rows 2`。完整的 daily_bars 字段映射、版本登记与快照核验见[研究数据准入](docs/RESEARCH_INTAKE.md)。下文 data/prices.parquet 等路径均指用户准备的本地数据。
+
+**Quant Studio**　在设置中指定工作区根目录与 quant-data-kit 的独立 Python，再从 /intake 检查原件、导入并登记固定版本。先核对行数和问题清单，再让项目引用该版本。要生成 ETF 研究所需的原价、复权价、日历和事件，另走 [ETF 数据集](docs/RESEARCH_DATASETS.md)。
+
 `point_in_time_join` rejects different facts with the same entity/availability timestamp;
 exact repeats are deduplicated. Resolve conflicting source revisions explicitly before joining.
 `fetch_earnings_forecasts(start_date, end_date)` filters the announcement window and queries
@@ -28,10 +41,10 @@ Shared data layer for PureSaber quant research repos: immutable Raw/Normalized/C
 
 ## Install
 
-```bash
+```powershell
 cd quant-data-kit
 python -m venv .venv
-.venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.lock
 python -m pip install -e . --no-deps --no-build-isolation
 ```
