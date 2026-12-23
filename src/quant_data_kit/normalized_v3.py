@@ -584,12 +584,12 @@ def _canonical_claim_sql_value(data_type: pa.DataType, expression: str) -> str:
         return f"strftime({expression}, '%Y-%m-%d')"
     if pa.types.is_struct(data_type):
         entries: list[str] = []
-        for field in sorted(data_type, key=lambda item: item.name):
-            child = f"({expression}).{_sql_identifier(field.name)}"
+        for child_field in sorted(data_type, key=lambda item: item.name):
+            child = f"({expression}).{_sql_identifier(child_field.name)}"
             entries.extend(
                 [
-                    _sql_text(field.name),
-                    _canonical_claim_sql_value(field.type, child),
+                    _sql_text(child_field.name),
+                    _canonical_claim_sql_value(child_field.type, child),
                 ]
             )
         return (
@@ -1029,7 +1029,14 @@ def _claim_database(
 ) -> duckdb.DuckDBPyConnection:
     temporary_root = database_path.with_suffix(".tmp")
     temporary_root.mkdir(parents=True, exist_ok=True)
-    connection = duckdb.connect(database=str(database_path))
+    # Claims are transient within this connection. Avoid opening a long
+    # Windows WAL filename; DuckDB still uses the bounded spill directory.
+    db_name = (
+        ":memory:"
+        if os.name == "nt" and len(str(database_path.absolute())) >= 240
+        else str(database_path)
+    )
+    connection = duckdb.connect(database=db_name)
     connection.execute("SET TimeZone = 'UTC'")
     connection.execute("SET threads = 8")
     connection.execute("SET memory_limit = '2GB'")
