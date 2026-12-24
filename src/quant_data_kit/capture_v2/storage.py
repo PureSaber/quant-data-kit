@@ -764,7 +764,7 @@ def _atomic_immutable_write(path: Path, body: bytes, *, root: Path | None = None
     trusted_root = Path(root) if root is not None else path.parent
     parent = _safe_mkdir(trusted_root, path.parent)
     checked_path = _validate_safe_path(trusted_root, path, allow_missing=True)
-    temporary = parent / f".{path.name}.{uuid.uuid4().hex}.tmp"
+    temporary = parent / f".{uuid.uuid4().hex}.tmp"
     _validate_safe_path(trusted_root, temporary, allow_missing=True)
     expected_hash = hashlib.sha256(body).hexdigest()
     relative = checked_path.relative_to(trusted_root)

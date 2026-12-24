@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -84,6 +86,35 @@ class DataCatalog:
         self._records[dataset_id] = asdict(record)
         self.save()
         return record
+
+    def read_verified(self, dataset_id: str):
+        """Open a registered Parquet after checking a local, versioned source receipt."""
+        record = self.get(dataset_id)
+        if record is None:
+            raise KeyError(dataset_id)
+        if not record.manifest_path:
+            raise ValueError("local source receipt required")
+        meta = json.loads(Path(record.manifest_path).read_text(encoding="utf-8"))
+        if (
+            meta.get("schema") != "qdk.local-parquet/v1"
+            or meta.get("dataset_id") != dataset_id
+            or not meta.get("source")
+            or not meta.get("limitations")
+        ):
+            raise ValueError("invalid local source receipt")
+        digest = hashlib.sha256()
+        with Path(record.path).open("rb") as stream:
+            for block in iter(lambda: stream.read(1024**2), b""):
+                digest.update(block)
+            if digest.hexdigest() != meta.get("sha256"):
+                raise ValueError("catalog SHA-256 mismatch")
+            stream.seek(0)
+            import pandas as pd
+
+            data = pd.read_parquet(stream)
+        if len(data) != record.rows or list(data.columns) != record.columns:
+            raise ValueError("catalog shape mismatch")
+        return data
 
     def list(self) -> list[DatasetRecord]:
         return [DatasetRecord(**payload) for payload in self._records.values()]
