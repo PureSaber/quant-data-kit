@@ -64,37 +64,35 @@ CSV/TSV在交给pandas前先按原始记录校验表头和每行字段数。重�
 
 ## CLI
 
-脚本可用已配置的QDK解释器从文件路径直接运行，不要求先把当前代码安装进环境：
+在仓库根目录激活已安装依赖的 Python 环境。把原始文件保存为 `bars.csv`，按实际表头调整上面的映射示例并保存为 `contract.json`。预览与导入使用同一份文件，导入时在 `runs/.intake/catalog` 登记版本。
 
 ```powershell
-$python = 'H:\Documents\ChatGPT\temp\puresaber-quant-platform\quant-data-kit\.venv-maintenance\Scripts\python.exe'
-
-& $python src\quant_data_kit\research_intake.py inspect-source `
-  --source runs\.intake\incoming\<uuid>\bars.csv `
+python src\quant_data_kit\research_intake.py inspect-source `
+  --source bars.csv `
   --format csv --encoding utf-8-sig --delimiter ',' --max-sample-rows 20
 
-& $python src\quant_data_kit\research_intake.py import `
+python src\quant_data_kit\research_intake.py import `
   --root runs\.intake\catalog --source bars.csv --name cn-bars --contract contract.json
 
-& $python src\quant_data_kit\research_intake.py list --root runs\.intake\catalog
-& $python src\quant_data_kit\research_intake.py show --root runs\.intake\catalog --name cn-bars
-& $python src\quant_data_kit\research_intake.py show --root runs\.intake\catalog --receipt receipt-...
+python src\quant_data_kit\research_intake.py list --root runs\.intake\catalog
+python src\quant_data_kit\research_intake.py show --root runs\.intake\catalog --name cn-bars
+python src\quant_data_kit\research_intake.py show --root runs\.intake\catalog --receipt receipt-...
 
-& $python src\quant_data_kit\research_intake.py check `
+python src\quant_data_kit\research_intake.py check `
   --root runs\.intake\catalog --name cn-bars --purpose daily_bars_research `
   --columns symbol date close --symbols 000001 --start 2026-01-01 --end 2026-06-30
 
-& $python src\quant_data_kit\research_intake.py read `
+python src\quant_data_kit\research_intake.py read `
   --root runs\.intake\catalog --name cn-bars --purpose daily_bars_research `
   --columns symbol date close --limit 100
 
-& $python src\quant_data_kit\research_intake.py diff `
+python src\quant_data_kit\research_intake.py diff `
   --root runs\.intake\catalog --name cn-bars --old sha256-... --new sha256-...
 
-& $python src\quant_data_kit\research_intake.py verify-snapshot `
+python src\quant_data_kit\research_intake.py verify-snapshot `
   --snapshot notebook-inputs\cn-bars\sha256-...
 
-& $python src\quant_data_kit\research_intake.py read-snapshot `
+python src\quant_data_kit\research_intake.py read-snapshot `
   --snapshot notebook-inputs\cn-bars\sha256-... --purpose daily_bars_research `
   --columns symbol date close --limit 0 --max-rows 1000000
 ```
